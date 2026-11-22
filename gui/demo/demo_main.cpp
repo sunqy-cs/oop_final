@@ -88,6 +88,14 @@ public:
 
     void frame(int count = 1) { emit_(compose(), count); }
 
+    // 设置了 CHESS_SHOT_DIR 时，把当前界面（不含光标和字幕）另存为报告用截图
+    void snapshot(const QString& name) {
+        QString dir = qEnvironmentVariable("CHESS_SHOT_DIR");
+        if (dir.isEmpty()) return;
+        QApplication::processEvents();
+        stage_->grab().save(dir + "/" + name + ".png");
+    }
+
     QWidget* stage_ = nullptr;
 
 private:
@@ -181,6 +189,7 @@ static void guiDemo(Recorder& r, MainWindow& w) {
     r.setStage(&w);
 
     r.caption("图形界面由建造者模式组装：左侧棋盘，右侧标题、新游戏、对局操作、状态、反馈和操作提示");
+    r.snapshot("gui_empty");
     r.hold(4);
     r.caption("选择围棋、9 路棋盘，点击“开始”");
     r.moveTo(v.typeBox);
@@ -192,9 +201,11 @@ static void guiDemo(Recorder& r, MainWindow& w) {
     for (auto& m : capture) r.clickCell(b, m[0], m[1]);
     r.caption("黑棋在 (3, 4) 落子，白棋 (3, 3) 没有气，被提走");
     r.clickCell(b, 2, 3, 2.5);
+    r.snapshot("gui_capture");
 
     r.caption("不合法操作会给出红色错误提示：白棋下在 (3, 3) 属于自杀");
     r.clickCell(b, 2, 2, 2.5);
+    r.snapshot("gui_suicide");
     r.caption("在已有棋子的位置落子同样被拒绝");
     r.clickCell(b, 1, 2, 2.2);
 
@@ -205,10 +216,12 @@ static void guiDemo(Recorder& r, MainWindow& w) {
     r.clickCell(b, 6, 2, 2);
     r.caption("白棋不能立即在 (7, 2) 提回，系统判定违反劫争规则");
     r.clickCell(b, 6, 1, 2.8);
+    r.snapshot("gui_ko");
 
     r.caption("悔棋：每次撤销一步（备忘录模式恢复快照），每方每局最多 3 次，右侧剩余次数随之减少");
     r.clickButton(v.undo, 1.8);
     r.clickButton(v.undo, 2.2);
+    r.snapshot("gui_undo");
 
     QString save = "demo_go.sav";
     r.caption("保存局面：写入存档文件 demo_go.sav");
@@ -219,18 +232,22 @@ static void guiDemo(Recorder& r, MainWindow& w) {
     r.caption("虚着：双方连续虚着后，系统按数子法（白贴 7.5 子）自动判定胜负");
     r.clickButton(v.pass, 1.2);
     r.clickButton(v.pass, 3.5);
+    r.snapshot("gui_score");
 
     r.caption("读取存档：从 demo_go.sav 恢复到保存时的局面，可以继续对局");
     r.moveTo(v.load);
     w.loadFrom(save);
+    r.snapshot("gui_load");
     r.hold(3);
 
     r.caption("操作提示可以隐藏和重新显示");
     r.clickButton(v.toggleHint, 2);
+    r.snapshot("gui_hint_hidden");
     r.clickButton(v.toggleHint, 2);
 
     r.caption("投子认负：当前行棋方认输，对局立即结束");
     r.clickButton(v.resign, 3);
+    r.snapshot("gui_resign");
 
     r.caption("对局结束后切换到五子棋、15 路棋盘（工厂模式按类型创建对象）");
     r.moveTo(v.typeBox);
@@ -249,13 +266,16 @@ static void guiDemo(Recorder& r, MainWindow& w) {
     for (auto& m : gm) r.clickCell(b, m[0], m[1], 0.5);
     r.caption("黑棋已连成四子，操作提示中的落子建议提醒白棋防守");
     r.moveTo(v.hint);
+    r.snapshot("gui_gomoku_hint");
     r.hold(3);
     r.caption("对局进行中点击“开始”会被拒绝，需要先认输或重新开始");
     r.clickButton(v.start, 2.8);
+    r.snapshot("gui_start_error");
     r.caption("白棋防守 (8, 11)");
     r.clickCell(b, 7, 10, 1);
     r.caption("黑棋在 (8, 6) 连成五子，系统自动判定黑棋获胜");
     r.clickCell(b, 7, 5, 3.5);
+    r.snapshot("gui_gomoku_win");
     r.caption("“重新开始”清空本局，可以再来一盘");
     r.clickButton(v.restart, 2.5);
 }
