@@ -1,0 +1,25 @@
+# 编译产物
+/chess
+/test_core
+/main
+*.o
+gui/**/Makefile
+gui/Makefile
+gui/**/.qmake.stash
+gui/.qmake.stash
+gui/**/moc_*
+gui/moc_*
+gui/**/qrc_*
+gui/qrc_*
+gui/chess_gui
+gui/demo/chess_demo
+
+# 运行时文件与提交材料
+*.sav
+*.docx
+*.pdf
+*.zip
+*.mp4
+.~*
+.DS_Store
+孙秋延_*/
