@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>assets/board_wood.png</file>
+        <file>assets/stone_black.png</file>
+        <file>assets/stone_white.png</file>
+    </qresource>
+</RCC>
