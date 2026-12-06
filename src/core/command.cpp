@@ -15,13 +15,24 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& line, std::stri
     error.clear();
 
     if (cmd == "start") {
-        std::string type;
+        std::string type, black, white;
         int size = 0;
-        if (!(ss >> type >> size) || !noMoreArgs(ss)) {
-            error = "用法：start <go|gomoku> <棋盘大小8-19>，例如 start go 9";
+        if (!(ss >> type >> size)) {
+            error = "用法：start <go|gomoku|othello> <棋盘大小8-19> [黑方] [白方]，"
+                    "黑/白方可选 human/ai1/ai2，例如 start othello 8 human ai2";
             return nullptr;
         }
-        return std::make_unique<StartCommand>(type, size);
+        ss >> black >> white;
+        if (!noMoreArgs(ss)) {
+            error = "start 的参数太多，用法：start <棋类> <大小> [黑方] [白方]";
+            return nullptr;
+        }
+        auto valid = [](const std::string& s) { return s.empty() || s == "human" || s == "ai1" || s == "ai2"; };
+        if (!valid(black) || !valid(white)) {
+            error = "对弈方只能是 human（玩家）、ai1（一级 AI）或 ai2（二级 AI）";
+            return nullptr;
+        }
+        return std::make_unique<StartCommand>(type, size, black, white);
     }
     if (cmd == "place") {
         int r = 0, c = 0;

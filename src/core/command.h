@@ -13,11 +13,13 @@ public:
 };
 
 class StartCommand : public Command {
-    std::string type_;
+    std::string type_, black_, white_;
     int size_;
 public:
-    StartCommand(std::string type, int size) : type_(std::move(type)), size_(size) {}
-    Result execute(GameSession& s) const override { return s.start(type_, size_); }
+    // 黑/白方规格留空表示沿用已设置的玩家（图形界面先登录再开始）
+    StartCommand(std::string type, int size, std::string black = "", std::string white = "")
+        : type_(std::move(type)), black_(std::move(black)), white_(std::move(white)), size_(size) {}
+    Result execute(GameSession& s) const override { return s.start(type_, size_, black_, white_); }
 };
 
 class RestartCommand : public Command {

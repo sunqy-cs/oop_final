@@ -34,6 +34,15 @@ std::pair<double, double> GomokuGame::score() const {
     return {static_cast<double>(board_.count(BLACK)), static_cast<double>(board_.count(WHITE))};
 }
 
+std::vector<std::pair<int, int>> GomokuGame::legalMoves() const {
+    std::vector<std::pair<int, int>> moves;
+    if (over_) return moves;
+    for (int r = 0; r < size(); r++)
+        for (int c = 0; c < size(); c++)
+            if (board_.get(r, c) == EMPTY) moves.push_back({r, c});
+    return moves;
+}
+
 std::string GomokuGame::suggestMove() const {
     // 评分：自己能连成的长度优先，其次能挡住对方的长度
     int bestR = -1, bestC = -1, bestScore = -1;

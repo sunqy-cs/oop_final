@@ -18,6 +18,8 @@ public:
     std::string pass() override;
     std::pair<double, double> score() const override;
     std::string suggestMove() const override;
+    std::vector<std::pair<int, int>> legalMoves() const override;
+    std::unique_ptr<Game> clone() const override { return std::make_unique<GoGame>(*this); }
 
     int captures(Stone s) const { return s == BLACK ? blackCap_ : whiteCap_; }
     bool lastWasPass() const { return lastPassed_; }

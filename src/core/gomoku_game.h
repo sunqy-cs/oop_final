@@ -13,6 +13,8 @@ public:
     std::string place(int r, int c) override;
     std::pair<double, double> score() const override;
     std::string suggestMove() const override;
+    std::vector<std::pair<int, int>> legalMoves() const override;
+    std::unique_ptr<Game> clone() const override { return std::make_unique<GomokuGame>(*this); }
 
 private:
     int lineLength(const Board& b, int r, int c, Stone s) const;  // 经过 (r,c) 的最长同色连线

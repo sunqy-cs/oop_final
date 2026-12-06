@@ -10,6 +10,10 @@ struct ViewState {
     const GameSession& session;
     std::string message;
     bool showHint;
+    const Game* gameOverride = nullptr;  // 回放时显示的棋盘（不受当前对局影响）
+    std::string statusText;              // 回放时的状态行
+
+    const Game* game() const { return gameOverride ? gameOverride : session.game(); }
 };
 
 class ConsoleComponent {

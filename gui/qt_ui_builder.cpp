@@ -54,6 +54,7 @@ void QtUIBuilder::buildControls() {
     v_.typeBox = new QComboBox;
     v_.typeBox->addItem("围棋", "go");
     v_.typeBox->addItem("五子棋", "gomoku");
+    v_.typeBox->addItem("黑白棋", "othello");
     v_.sizeBox = new QSpinBox;
     v_.sizeBox->setRange(8, 19);
     v_.sizeBox->setValue(9);
@@ -63,7 +64,23 @@ void QtUIBuilder::buildControls() {
     g->addWidget(v_.typeBox, 0, 1);
     g->addWidget(new QLabel("大小"), 1, 0);
     g->addWidget(v_.sizeBox, 1, 1);
-    g->addWidget(v_.start, 2, 0, 1, 2);
+
+    auto seatBox = [this](QComboBox*& box, QPushButton*& btn) {
+        box = new QComboBox;
+        box->addItem("玩家（游客）", "guest");
+        box->addItem("一级 AI（随机）", "ai1");
+        box->addItem("二级 AI（规则）", "ai2");
+        btn = button("登录账号");
+    };
+    seatBox(v_.blackBox, v_.loginBlack);
+    seatBox(v_.whiteBox, v_.loginWhite);
+    g->addWidget(new QLabel("黑方"), 2, 0);
+    g->addWidget(v_.blackBox, 2, 1);
+    g->addWidget(v_.loginBlack, 2, 2);
+    g->addWidget(new QLabel("白方"), 3, 0);
+    g->addWidget(v_.whiteBox, 3, 1);
+    g->addWidget(v_.loginWhite, 3, 2);
+    g->addWidget(v_.start, 4, 0, 1, 3);
     side_->insertWidget(1, newGame);
 
     auto ops = new QGroupBox("对局操作");
@@ -74,6 +91,7 @@ void QtUIBuilder::buildControls() {
     v_.restart = button("重新开始");
     v_.save = button("保存局面");
     v_.load = button("读取存档");
+    v_.replay = button("录像回放");
     v_.toggleHint = button("隐藏提示");
     o->addWidget(v_.pass, 0, 0);
     o->addWidget(v_.undo, 0, 1);
@@ -81,15 +99,30 @@ void QtUIBuilder::buildControls() {
     o->addWidget(v_.restart, 1, 1);
     o->addWidget(v_.save, 2, 0);
     o->addWidget(v_.load, 2, 1);
-    o->addWidget(v_.toggleHint, 3, 0, 1, 2);
+    o->addWidget(v_.replay, 3, 0, 1, 2);
+    o->addWidget(v_.toggleHint, 4, 0, 1, 2);
     side_->insertWidget(2, ops);
+
+    auto net = new QGroupBox("联机对战（局域网）");
+    auto nl = new QGridLayout(net);
+    v_.hostBtn = button("创建房间");
+    v_.joinBtn = button("加入房间");
+    v_.disconnectBtn = button("断开");
+    v_.netLabel = new QLabel("单机模式");
+    v_.netLabel->setWordWrap(true);
+    v_.netLabel->setStyleSheet("font-size:12px; color:#555;");
+    nl->addWidget(v_.hostBtn, 0, 0);
+    nl->addWidget(v_.joinBtn, 0, 1);
+    nl->addWidget(v_.disconnectBtn, 0, 2);
+    nl->addWidget(v_.netLabel, 1, 0, 1, 3);
+    side_->insertWidget(3, net);
     side_->addStretch();
 }
 
 GuiView QtUIBuilder::result() {
     auto panel = new QWidget;
     panel->setLayout(side_);
-    panel->setFixedWidth(300);
+    panel->setFixedWidth(350);
     main_->addWidget(panel);
     return v_;
 }

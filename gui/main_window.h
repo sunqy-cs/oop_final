@@ -1,6 +1,9 @@
 #pragma once
 #include <QMainWindow>
+#include <string>
+#include "../src/core/account.h"
 #include "../src/core/session.h"
+#include "network.h"
 #include "qt_ui_builder.h"
 
 class Command;
@@ -17,18 +20,33 @@ public:
 
 private:
     GameSession session_;
+    AccountStore accounts_{"accounts.txt"};
     GuiView v_;
+    std::string seats_[3];  // 黑白双方已登录的账号名
+    NetworkClient* net_ = nullptr;
+    Stone localColor_ = EMPTY;  // 联机时本地执子颜色
+    bool applyingRemote_ = false;
     bool hintOn_ = true;
 
-    void run(const Command& cmd);
+    void run(const Command& cmd, const std::string& wire = "");
     void refresh();
     void showMessage(const Result& r);
     QString hintText() const;
+    void applyPlayers();
+    void onLogin(Stone side);
+    void scheduleAI();
+    void aiStep();
+    void onHost();
+    void onJoin();
+    void onDisconnect();
+    bool myTurn() const;
 
 private slots:
     void onCell(int r, int c);
     void onStart();
     void onSave();
     void onLoad();
+    void onReplay();
     void onToggleHint();
+    void onTypeChanged();
 };

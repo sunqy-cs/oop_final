@@ -65,6 +65,17 @@ bool GoGame::hasLegalMove(Stone color) const {
     return false;
 }
 
+std::vector<std::pair<int, int>> GoGame::legalMoves() const {
+    std::vector<std::pair<int, int>> moves;
+    if (over_) return moves;
+    Board tmp;
+    int cap;
+    for (int r = 0; r < size(); r++)
+        for (int c = 0; c < size(); c++)
+            if (board_.get(r, c) == EMPTY && tryMove(cur_, r, c, tmp, cap).empty()) moves.push_back({r, c});
+    return moves;
+}
+
 std::string GoGame::place(int r, int c) {
     if (over_) return "游戏已结束";
     Board next;

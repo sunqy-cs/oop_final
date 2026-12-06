@@ -18,8 +18,12 @@ struct GuiView {
     QLabel* hint = nullptr;
     QComboBox* typeBox = nullptr;
     QSpinBox* sizeBox = nullptr;
+    QComboBox *blackBox = nullptr, *whiteBox = nullptr;
+    QPushButton *loginBlack = nullptr, *loginWhite = nullptr;
     QPushButton *start = nullptr, *restart = nullptr, *pass = nullptr, *undo = nullptr, *resign = nullptr,
-                *save = nullptr, *load = nullptr, *toggleHint = nullptr;
+                *save = nullptr, *load = nullptr, *replay = nullptr, *toggleHint = nullptr;
+    QPushButton *hostBtn = nullptr, *joinBtn = nullptr, *disconnectBtn = nullptr;
+    QLabel* netLabel = nullptr;
 };
 
 class QtUIBuilder : public UIBuilder {

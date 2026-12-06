@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -23,6 +24,15 @@ public:
     virtual std::string pass() { return displayName() + "不允许虚着"; }
     virtual std::pair<double, double> score() const = 0;  // 黑、白
     virtual std::string suggestMove() const = 0;
+
+    // 当前行棋方的全部合法落点。AI、网络同步都只依赖这个公共接口，
+    // 不需要知道具体棋类的规则。
+    virtual std::vector<std::pair<int, int>> legalMoves() const = 0;
+    // 深拷贝，供 AI 试探性落子；子类一行实现即可（成员都是值类型）
+    virtual std::unique_ptr<Game> clone() const = 0;
+
+    // 规则导致的被动事件（如黑白棋对手被迫弃权），读取后清空
+    virtual std::string takeNotice() { return ""; }
 
     std::string undo();
     std::string resign();

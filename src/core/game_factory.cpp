@@ -1,11 +1,13 @@
 #include "game_factory.h"
 #include "go_game.h"
 #include "gomoku_game.h"
+#include "othello_game.h"
 
 std::map<std::string, GameFactory::Creator>& GameFactory::registry() {
     static std::map<std::string, Creator> table = {
         {"go", [](int n) { return std::make_unique<GoGame>(n); }},
         {"gomoku", [](int n) { return std::make_unique<GomokuGame>(n); }},
+        {"othello", [](int n) { return std::make_unique<OthelloGame>(n); }},
     };
     return table;
 }

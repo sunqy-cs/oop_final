@@ -3,14 +3,14 @@
 #include "../core/go_game.h"
 
 void HeaderComponent::render(std::ostream& out, const ViewState& v) const {
-    const Game* g = v.session.game();
+    const Game* g = v.game();
     out << "========== 棋类对战平台";
     if (g) out << " · " << g->displayName() << " " << g->size() << "×" << g->size();
     out << " ==========\n";
 }
 
 void BoardComponent::render(std::ostream& out, const ViewState& v) const {
-    const Game* g = v.session.game();
+    const Game* g = v.game();
     if (!g) return;
     const Board& b = g->board();
     out << "    ";
@@ -27,11 +27,19 @@ void BoardComponent::render(std::ostream& out, const ViewState& v) const {
 }
 
 void StatusComponent::render(std::ostream& out, const ViewState& v) const {
-    const Game* g = v.session.game();
+    const Game* g = v.game();
+    if (v.gameOverride) {
+        out << v.statusText << "\n";
+        if (g->isOver())
+            out << ">> 本局已结束："
+                << (g->winner() == EMPTY ? "平局" : stoneName(g->winner()) + "获胜") << "\n";
+        return;
+    }
     if (!g) {
         out << "当前没有对局\n";
         return;
     }
+    out << "黑方：" << v.session.playerLabel(BLACK) << "  白方：" << v.session.playerLabel(WHITE) << "\n";
     out << "黑棋 " << StoneFactory::symbol(BLACK) << "  白棋 " << StoneFactory::symbol(WHITE)
         << "   已下 " << g->moveCount() << " 手";
     if (auto go = dynamic_cast<const GoGame*>(g))
@@ -55,7 +63,7 @@ std::vector<std::string> HintComponent::operations(const GameSession& s) {
         ops.push_back("resign            投子认负");
         ops.push_back("restart           重新开始本局");
     } else {
-        ops.push_back("start <go|gomoku> <8-19>   开始新游戏");
+        ops.push_back("start <go|gomoku|othello> <8-19> [黑方] [白方]   开始新游戏");
         if (g) ops.push_back("restart / undo    重开本局 / 撤销最后一步");
     }
     if (g) ops.push_back("save <文件>       保存当前局面");
