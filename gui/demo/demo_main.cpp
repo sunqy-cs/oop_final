@@ -326,6 +326,109 @@ static void cliDemo(Recorder& r, Terminal& t) {
     }
 }
 
+static void othelloDemo(Recorder& r, MainWindow& w) {
+    const GuiView& v = w.view();
+    BoardWidget* b = v.board;
+    r.setStage(&w);
+
+    r.caption("黑白棋：选择棋类并开始，系统自动在中央摆好 4 枚初始棋子");
+    r.moveTo(v.typeBox);
+    v.typeBox->setCurrentIndex(2);  // "黑白棋"
+    r.hold(0.6);
+    r.moveTo(v.sizeBox);
+    r.hold(0.4);
+    r.clickButton(v.start, 2.5);
+
+    r.caption("黑白棋只允许落在能夹住对方棋子的位置，点击非法位置会被拒绝");
+    r.clickCell(b, 0, 0, 2.5);  // 非法
+    r.caption("黑棋在 (3,2) 落子，翻转 (3,3) 白棋");
+    r.clickCell(b, 2, 3, 2.5);
+    r.caption("白棋在 (2,2) 落子，连续翻转多个棋子");
+    r.clickCell(b, 2, 2, 2.5);
+    r.caption("继续对局，演示双方翻转");
+    int moves[][2] = {{4, 2}, {5, 2}, {5, 3}, {5, 4}, {5, 5}, {4, 5}};
+    for (auto& m : moves) r.clickCell(b, m[0], m[1], 0.6);
+    r.snapshot("othello_mid");
+    r.hold(1.5);
+}
+
+static void aiDemo(Recorder& r, MainWindow& w) {
+    const GuiView& v = w.view();
+    BoardWidget* b = v.board;
+    r.setStage(&w);
+
+    r.caption("AI 对战：黑方选一级 AI（随机），白方选二级 AI（规则），点击“开始”");
+    r.moveTo(v.typeBox);
+    v.typeBox->setCurrentIndex(2);  // 黑白棋
+    r.hold(0.4);
+    v.sizeBox->setValue(8);
+    r.hold(0.4);
+    v.blackBox->setCurrentIndex(1);  // ai1
+    r.hold(0.3);
+    v.whiteBox->setCurrentIndex(2);  // ai2
+    r.hold(0.3);
+    r.clickButton(v.start, 1.5);
+    // AI-AI 会自动对局到终局；等待
+    for (int i = 0; i < 90 && w.view().board; i++) {
+        QApplication::processEvents();
+        r.hold(0.08);
+        if (w.view().board->grab().size().isEmpty()) break;
+    }
+    r.caption("二级 AI 凭借位置权重与行动力评分稳定战胜一级随机 AI，系统按棋子数判胜负");
+    r.snapshot("ai_vs_ai");
+    r.hold(3);
+}
+
+static void accountDemo(Recorder& r, Terminal& t) {
+    r.setStage(&t);
+    r.hideCursor();
+    struct Step { std::string cmd; QString caption; double hold; };
+    std::vector<Step> steps = {
+        {"register alice pw123", "注册账号 alice；账号信息以散列密码写入本地文件", 2.2},
+        {"register alice pw456", "重名注册被拒绝", 1.8},
+        {"login alice wrongpw", "密码错误被拒绝", 1.8},
+        {"login alice pw123", "登录成功，显示当前战绩（胜 0 / 0 场）", 2},
+        {"whoami", "whoami 查看当前登录状态", 1.8},
+        {"start othello 8 human ai1", "以 alice 身份（黑方）对战一级 AI", 1.5},
+        {"place 3 4", "黑棋落子（翻转规则）", 0.8},
+        {"resign", "alice 认输，AI 获胜，战绩自动更新", 2.5},
+        {"whoami", "战绩已更新：0 胜 1 场", 2.5},
+        {"login alice pw123", "重新登录确认战绩持久化", 2.5},
+    };
+    for (auto& s : steps) {
+        r.caption(s.caption);
+        t.type(r, s.cmd);
+        r.hold(s.hold);
+    }
+}
+
+static void replayDemo(Recorder& r, Terminal& t) {
+    r.setStage(&t);
+    r.hideCursor();
+    struct Step { std::string cmd; QString caption; double hold; };
+    std::vector<Step> steps = {
+        {"start go 9", "录像演示：先下一局围棋", 1.5},
+        {"place 5 5", "落子，每一步都自动追加到录像帧", 0.6},
+        {"place 3 3", "", 0.6},
+        {"place 7 7", "", 0.6},
+        {"place 7 3", "", 0.6},
+        {"save game.sav", "保存：写入最终局面 + 完整录像帧序列（兼容旧版存档格式）", 2.5},
+        {"replay game.sav", "进入录像回放模式，显示总帧数（开局 + 每手）", 2.2},
+        {"next", "next：前进到下一帧，棋盘随之变化", 1.8},
+        {"next", "", 1.5},
+        {"goto 0", "goto 0：跳回开局（棋盘清空）", 2},
+        {"goto 2", "goto 2：跳到第 3 帧（落子 2 手后）", 2},
+        {"prev", "prev：退回一帧", 1.8},
+        {"end", "end：退出回放，恢复正常对局模式", 1.5},
+        {"load game.sav", "load 读档仍然有效：恢复可继续对局的最终局面", 2.5},
+    };
+    for (auto& s : steps) {
+        r.caption(s.caption);
+        t.type(r, s.cmd);
+        r.hold(s.hold);
+    }
+}
+
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QString out = QFileInfo(argc > 1 ? argv[1] : "demo.mp4").absoluteFilePath();
@@ -342,13 +445,29 @@ int main(int argc, char** argv) {
 
     Recorder r(out);
     r.setStage(&w);
-    r.card("棋类对战平台", "面向对象程序设计 · 大作业第一阶段演示\n\n孙秋延  2026214257", 4);
-    r.card("一、图形界面（可选功能）", "鼠标完成全部操作 · 棋盘与棋子为图片绘制 · 显示逻辑与业务逻辑分离", 3);
+    r.card("棋类对战平台", "面向对象程序设计 · 大作业第二阶段演示\n\n孙秋延  2026214257", 4);
+
+    r.card("一、图形界面", "鼠标完成全部操作 · 建造者模式组装界面", 2.5);
     guiDemo(r, w);
-    r.card("二、命令行界面", "键盘输入指令 · 每条指令都有反馈 · 异常输入给出错误提示", 3);
+
+    r.card("二、黑白棋（新）", "翻转规则 · 强制弃权 · 按棋子数判胜负\n模板方法扩展，不改原有接口", 3);
+    othelloDemo(r, w);
+
+    r.card("三、AI 对战（新）", "策略模式 · 一级随机 AI · 二级规则 AI（两层搜索+位置权重+行动力）\n"
+                               "GameSession 对玩家/AI 无差异对待", 3);
+    aiDemo(r, w);
+
+    r.card("四、命令行界面", "键盘输入指令 · 每条指令都有反馈", 2.5);
     cliDemo(r, t);
-    r.card("演示结束", "围棋：提子 / 禁自杀 / 劫争 / 虚着 / 数子判胜负\n五子棋：连五获胜 / 下满平局\n"
-                       "通用：开始 / 重开 / 悔棋（限次）/ 认输 / 存档 / 读档 / 操作提示",
+
+    r.card("五、用户账户管理（新）", "注册 / 登录 / 战绩 · 散列密码 · 对局结束自动更新 · 本地文本文件存储", 3);
+    accountDemo(r, t);
+
+    r.card("六、录像与回放（新）", "每手追加录像帧 · 兼容旧版单帧存档 · next/prev/goto 逐帧回放", 3);
+    replayDemo(r, t);
+
+    r.card("演示结束", "新增功能：黑白棋 · 两级 AI · 用户账户 · 录像回放 · 局域网对战\n"
+                       "保留功能：围棋 · 五子棋 · 命令行 · 图形界面 · 存档悔棋认输",
            5);
     return 0;
 }

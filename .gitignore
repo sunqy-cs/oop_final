@@ -23,3 +23,5 @@ gui/demo/chess_demo
 .~*
 .DS_Store
 孙秋延_*/
+__pycache__/
+report_assets/
